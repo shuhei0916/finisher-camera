@@ -47,3 +47,16 @@ func test_attackアクションの入力で攻撃する() -> void:
 	Input.flush_buffered_events()
 	await wait_process_frames(1)
 	assert_true(player.is_attacking())
+
+
+func test_待機中は剣を構えている() -> void:
+	assert_eq(player.model.current_animation(), &"Sword_Idle")
+
+
+func test_攻撃すると剣を振るアニメーションになり終われば構えに戻る() -> void:
+	player.attack()
+	await wait_physics_frames(2)
+	assert_eq(player.model.current_animation(), &"Sword_Attack")
+	await wait_for_signal(player.attack_finished, 3.0)
+	await wait_physics_frames(2)
+	assert_eq(player.model.current_animation(), &"Sword_Idle")
