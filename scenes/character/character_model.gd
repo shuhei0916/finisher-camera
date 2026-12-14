@@ -20,6 +20,7 @@ static var _shared_library: AnimationLibrary
 @onready var animation_player: AnimationPlayer = $Mannequin/AnimationPlayer
 @onready var skeleton: Skeleton3D = $Mannequin/Armature/Skeleton3D
 @onready var mesh: MeshInstance3D = $Mannequin/Armature/Skeleton3D/Mannequin
+@onready var ragdoll: Ragdoll = $Mannequin/Armature/Skeleton3D/Ragdoll
 
 
 func _ready() -> void:

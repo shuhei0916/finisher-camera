@@ -60,3 +60,14 @@ func test_攻撃すると剣を振るアニメーションになり終われば�
 	await wait_for_signal(player.attack_finished, 3.0)
 	await wait_physics_frames(2)
 	assert_eq(player.model.current_animation(), &"Sword_Idle")
+
+
+func test_とどめの一撃でダミーはプレイヤーから離れる向きに吹っ飛ぶ() -> void:
+	dummy.health.take_damage(dummy.health.max_hp - 1)
+	var pelvis := dummy.model.ragdoll.physical_bone("pelvis")
+	var away := (dummy.global_position - player.global_position) * Vector3(1, 0, 1)
+	var start := pelvis.global_position
+	player.attack()
+	await wait_for_signal(dummy.health.died, 3.0)
+	await wait_seconds(0.6)
+	assert_gt((pelvis.global_position - start).dot(away.normalized()), 1.0, "1m 以上離れる向きに飛ぶ")

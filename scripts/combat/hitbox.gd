@@ -6,6 +6,8 @@ extends Area3D
 signal hit(hurtbox: Hurtbox)
 
 @export var damage := 25
+## とどめを刺したときに相手を吹っ飛ばす速さ (m/s)
+@export var knockback := 5.0
 ## 攻撃者。この下にある Hurtbox（自分の体）には当たらない
 @export var source: Node3D
 @export var active := false:
