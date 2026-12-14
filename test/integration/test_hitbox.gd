@@ -1,0 +1,87 @@
+extends GutTest
+## 武器側の Hitbox が、体側の Hurtbox に重なったときだけダメージを与える
+
+var attacker: Node3D
+var hitbox: Hitbox
+var target: Node3D
+var hurtbox: Hurtbox
+var health: Health
+
+
+func before_each() -> void:
+	attacker = Node3D.new()
+	add_child_autofree(attacker)
+	hitbox = Hitbox.new()
+	hitbox.damage = 30
+	hitbox.source = attacker
+	hitbox.add_child(_box_shape())
+	attacker.add_child(hitbox)
+
+	target = Node3D.new()
+	add_child_autofree(target)
+	health = Health.new()
+	health.max_hp = 100
+	target.add_child(health)
+	hurtbox = Hurtbox.new()
+	hurtbox.health = health
+	hurtbox.add_child(_box_shape())
+	target.add_child(hurtbox)
+
+	watch_signals(hitbox)
+	watch_signals(hurtbox)
+
+
+func _box_shape() -> CollisionShape3D:
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	return shape
+
+
+func test_非アクティブなら重なっていても当たらない() -> void:
+	await wait_physics_frames(3)
+	assert_eq(health.hp, 100)
+	assert_signal_not_emitted(hitbox, "hit")
+
+
+func test_アクティブにすると重なっている相手にダメージを与える() -> void:
+	hitbox.active = true
+	await wait_physics_frames(3)
+	assert_eq(health.hp, 70)
+	assert_signal_emitted_with_parameters(hitbox, "hit", [hurtbox])
+	assert_signal_emitted_with_parameters(hurtbox, "hurt", [hitbox])
+
+
+func test_一度のアクティブ中は同じ相手に一回だけ当たる() -> void:
+	hitbox.active = true
+	await wait_physics_frames(10)
+	assert_eq(health.hp, 70)
+	assert_signal_emit_count(hitbox, "hit", 1)
+
+
+func test_アクティブにし直すと再び当たる() -> void:
+	hitbox.active = true
+	await wait_physics_frames(3)
+	hitbox.active = false
+	hitbox.active = true
+	await wait_physics_frames(3)
+	assert_eq(health.hp, 40)
+
+
+func test_離れている相手には当たらない() -> void:
+	target.position = Vector3(5, 0, 0)
+	hitbox.active = true
+	await wait_physics_frames(3)
+	assert_eq(health.hp, 100)
+
+
+func test_攻撃者自身のHurtboxには当たらない() -> void:
+	var own_health := Health.new()
+	attacker.add_child(own_health)
+	var own_hurtbox := Hurtbox.new()
+	own_hurtbox.health = own_health
+	own_hurtbox.add_child(_box_shape())
+	attacker.add_child(own_hurtbox)
+	hitbox.active = true
+	await wait_physics_frames(3)
+	assert_eq(own_health.hp, own_health.max_hp)
+	assert_eq(health.hp, 70)

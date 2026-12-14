@@ -1,10 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/dummy/dummy.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/health.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
 height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="hurt_shape"]
+radius = 0.35
+height = 1.9
 
 [sub_resource type="StandardMaterial3D" id="mat"]
 albedo_color = Color(0.85, 0.3, 0.25, 1)
@@ -32,3 +38,14 @@ mesh = SubResource("body_mesh")
 [node name="Nose" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.32)
 mesh = SubResource("nose_mesh")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("3")
+health = NodePath("../Health")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("hurt_shape")
