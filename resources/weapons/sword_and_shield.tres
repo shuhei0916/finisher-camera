@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_move.gd" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/sword.tscn" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/shield.tscn" id="4"]
+
+[sub_resource type="Resource" id="a"]
+script = ExtResource("2")
+animation = &"Sword_Regular_A"
+recovery_animation = &"Sword_Regular_A_Rec"
+damage = 25
+hit_windows = PackedVector2Array(0.15, 0.32)
+distance = 1.5
+
+[sub_resource type="Resource" id="b"]
+script = ExtResource("2")
+animation = &"Shield_Dash"
+damage = 15
+hit_windows = PackedVector2Array(0.07, 0.2)
+hand = 1
+distance = 1.0
+
+[sub_resource type="Resource" id="c"]
+script = ExtResource("2")
+animation = &"Sword_Regular_B"
+recovery_animation = &"Sword_Regular_B_Rec"
+damage = 25
+hit_windows = PackedVector2Array(0.18, 0.34)
+distance = 1.5
+
+[sub_resource type="Resource" id="f_bash"]
+script = ExtResource("2")
+animation = &"Shield_Dash"
+damage = 999
+hit_windows = PackedVector2Array(0.07, 0.2)
+hand = 1
+distance = 1.0
+knockback = 10.0
+
+[sub_resource type="Resource" id="f_head"]
+script = ExtResource("2")
+animation = &"Sword_Attack"
+damage = 999
+hit_windows = PackedVector2Array(0.84, 0.96)
+distance = 1.2
+sever_bone = &"Head"
+
+[resource]
+script = ExtResource("1")
+display_name = "剣と盾"
+idle_animation = &"Idle_Shield"
+right_item = ExtResource("3")
+left_item = ExtResource("4")
+moves = Array[ExtResource("2")]([SubResource("a"), SubResource("b"), SubResource("c")])
+finishers = Array[ExtResource("2")]([SubResource("f_bash"), SubResource("f_head")])

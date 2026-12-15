@@ -94,7 +94,7 @@ func test_Aは正面のダミーに一回当たる() -> void:
 	_make_dummy_tough()
 	player.attack()
 	await wait_for_signal(player.attack_finished, 3.0)
-	assert_eq(dummy.health.hp, 1000 - player.moves[0].damage)
+	assert_eq(dummy.health.hp, 1000 - player.weapon.moves[0].damage)
 
 
 func test_三連撃はA_B_Cそれぞれ当たりCは二回当たる() -> void:
@@ -106,7 +106,7 @@ func test_三連撃はA_B_Cそれぞれ当たりCは二回当たる() -> void:
 	await wait_physics_frames(5)
 	player.attack()
 	await wait_for_signal(player.attack_finished, 6.0)
-	var expected: int = player.moves[0].damage + player.moves[1].damage + player.moves[2].damage * 2
+	var expected: int = player.weapon.moves[0].damage + player.weapon.moves[1].damage + player.weapon.moves[2].damage * 2
 	assert_eq(dummy.health.hp, 1000 - expected)
 
 

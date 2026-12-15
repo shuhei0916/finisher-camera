@@ -14,6 +14,8 @@ const GROUP := &"hitboxes"
 @export var knockback := 5.0
 ## 斬る武器か。斬る武器でとどめを刺すと相手はその場に崩れ落ち、当たった所から血が出る
 @export var cuts := false
+## とどめを刺したときに切断する部位（CharacterModel.CUTS のボーン名）。空なら刃にいちばん近い関節を切る
+@export var sever_bone: StringName = &""
 ## 刃の付け根と先端の、ローカル -Z 方向の距離 (m)。斬った場所や刃の速さを求めるのに使う
 @export var edge_start := 0.0
 @export var edge_end := 0.0
@@ -49,11 +51,16 @@ func _physics_process(delta: float) -> void:
 			continue
 		if source and source.is_ancestor_of(hurtbox):
 			continue
-		_already_hit.append(hurtbox)
-		if hurtbox.health and hurtbox.health.would_kill(damage):
-			killing_blow.emit(hurtbox)
-		hit.emit(hurtbox)
-		hurtbox.receive_hit(self)
+		strike(hurtbox)
+
+
+## hurtbox に当てる。重なっていなくても当てる（フィニッシュ技を確実に決めるときにも使う）
+func strike(hurtbox: Hurtbox) -> void:
+	_already_hit.append(hurtbox)
+	if hurtbox.health and hurtbox.health.would_kill(damage):
+		killing_blow.emit(hurtbox)
+	hit.emit(hurtbox)
+	hurtbox.receive_hit(self)
 
 
 ## 刃の付け根と先端（グローバル座標）

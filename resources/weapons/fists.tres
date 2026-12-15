@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_move.gd" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/fist.tscn" id="3"]
+
+[sub_resource type="Resource" id="a"]
+script = ExtResource("2")
+animation = &"Punch_Jab"
+damage = 10
+hit_windows = PackedVector2Array(0.15, 0.3)
+hand = 1
+distance = 1.0
+
+[sub_resource type="Resource" id="b"]
+script = ExtResource("2")
+animation = &"Punch_Cross"
+damage = 15
+hit_windows = PackedVector2Array(0.2, 0.3)
+distance = 1.0
+
+[sub_resource type="Resource" id="c"]
+script = ExtResource("2")
+animation = &"Melee_Hook"
+recovery_animation = &"Melee_Hook_Rec"
+damage = 20
+hit_windows = PackedVector2Array(0.25, 0.36)
+distance = 1.0
+
+[sub_resource type="Resource" id="f_hook"]
+script = ExtResource("2")
+animation = &"Melee_Hook"
+recovery_animation = &"Melee_Hook_Rec"
+damage = 999
+hit_windows = PackedVector2Array(0.25, 0.36)
+distance = 1.0
+knockback = 9.0
+
+[sub_resource type="Resource" id="f_cross"]
+script = ExtResource("2")
+animation = &"Punch_Cross"
+damage = 999
+hit_windows = PackedVector2Array(0.2, 0.3)
+distance = 1.0
+knockback = 7.0
+
+[resource]
+script = ExtResource("1")
+display_name = "素手"
+idle_animation = &"Idle"
+right_item = ExtResource("3")
+left_item = ExtResource("3")
+moves = Array[ExtResource("2")]([SubResource("a"), SubResource("b"), SubResource("c")])
+finishers = Array[ExtResource("2")]([SubResource("f_hook"), SubResource("f_cross")])

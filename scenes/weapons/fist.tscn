@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="1"]
+
+[sub_resource type="SphereShape3D" id="fist_shape"]
+radius = 0.13
+
+[node name="Fist" type="Node3D"]
+
+[node name="Hitbox" type="Area3D" parent="."]
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+shape = SubResource("fist_shape")

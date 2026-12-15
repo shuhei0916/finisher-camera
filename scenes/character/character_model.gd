@@ -6,7 +6,7 @@ extends Node3D
 ## 追加でアニメーションを取り込む glb（同じスケルトン構成であること）
 @export var extra_animation_sources: Array[PackedScene] = []
 ## ループ再生にするアニメーション
-@export var looping_animations: Array[StringName] = [&"Idle", &"Sword_Idle"]
+@export var looping_animations: Array[StringName] = [&"Idle", &"Sword_Idle", &"Idle_Shield"]
 ## 体（マテリアル 0 番）の色
 @export var tint := Color.WHITE:
 	set(value):
@@ -192,11 +192,14 @@ func _build_library() -> AnimationLibrary:
 		var instance := source.instantiate()
 		_add_animations_from(instance.get_node("AnimationPlayer"), library)
 		instance.free()
-	for animation_name in looping_animations:
-		if library.has_animation(animation_name):
-			var looped: Animation = library.get_animation(animation_name).duplicate()
-			looped.loop_mode = Animation.LOOP_LINEAR
-			library.add_animation(animation_name, looped)
+	# glb の名前が _Loop で終わるものは取り込み時にループになるので、looping_animations 以外は 1 回再生にする
+	for animation_name in library.get_animation_list():
+		var animation := library.get_animation(animation_name)
+		var loop := Animation.LOOP_LINEAR if animation_name in looping_animations else Animation.LOOP_NONE
+		if animation.loop_mode != loop:
+			var changed: Animation = animation.duplicate()
+			changed.loop_mode = loop
+			library.add_animation(animation_name, changed)
 	return library
 
 

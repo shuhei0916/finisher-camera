@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_move.gd" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/axe.tscn" id="3"]
+
+[sub_resource type="Resource" id="a"]
+script = ExtResource("2")
+animation = &"Sword_Attack"
+damage = 20
+hit_windows = PackedVector2Array(0.4, 0.47, 0.84, 0.96)
+distance = 1.2
+
+[sub_resource type="Resource" id="b"]
+script = ExtResource("2")
+animation = &"TreeChopping"
+damage = 35
+hit_windows = PackedVector2Array(0.14, 0.22)
+distance = 1.0
+
+[sub_resource type="Resource" id="f_shoulder"]
+script = ExtResource("2")
+animation = &"TreeChopping"
+damage = 999
+hit_windows = PackedVector2Array(0.14, 0.22)
+distance = 1.0
+sever_bone = &"upperarm_l"
+
+[sub_resource type="Resource" id="f_head"]
+script = ExtResource("2")
+animation = &"Sword_Attack"
+damage = 999
+hit_windows = PackedVector2Array(0.84, 0.96)
+distance = 1.2
+sever_bone = &"Head"
+
+[resource]
+script = ExtResource("1")
+display_name = "斧"
+idle_animation = &"Sword_Idle"
+right_item = ExtResource("3")
+moves = Array[ExtResource("2")]([SubResource("a"), SubResource("b")])
+finishers = Array[ExtResource("2")]([SubResource("f_shoulder"), SubResource("f_head")])

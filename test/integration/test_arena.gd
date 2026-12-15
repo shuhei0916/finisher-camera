@@ -45,3 +45,57 @@ func test_カメラが両者を映している() -> void:
 		assert_true(
 			camera.is_position_in_frustum(body.global_position + Vector3.UP), "%s が画面内" % name
 		)
+
+
+## ヘッドレス（ダミーの描画サーバー）では、色を変えたメッシュを消すと無害なエラーが出るので、それだけは許す
+func _allow_headless_material_errors() -> void:
+	for error in get_errors():
+		if error.is_engine_error() and "\"material\" is null" in str(error.code, error.rationale):
+			error.handled = true
+
+
+func test_ダミーを出し直すと元の場所に倒れていないダミーが立つ() -> void:
+	await wait_physics_frames(10)
+	var old: Dummy = arena.get_node("Dummy")
+	var start := old.global_transform
+	old.hurtbox.receive_hit(_lethal_cut(old))
+	await wait_physics_frames(2)
+	assert_true(arena.reset_dummy())
+	await wait_physics_frames(2)
+	var dummy: Dummy = arena.get_node("Dummy")
+	assert_ne(dummy, old)
+	assert_false(dummy.health.is_dead())
+	assert_almost_eq(dummy.global_position * Vector3(1, 0, 1), start.origin * Vector3(1, 0, 1), Vector3.ONE * 0.01)
+	assert_true(dummy.global_basis.is_equal_approx(start.basis), "向きも元どおり")
+	assert_eq(arena.find_children("SeveredPiece*", "", true, false).size(), 0, "切れ端も片付く")
+	_allow_headless_material_errors()
+
+
+func test_ダミーを出し直すとプレイヤーも元の場所に戻る() -> void:
+	var player: Player = arena.get_node("Player")
+	var start := player.global_transform
+	player.global_position += Vector3(0.5, 0, -0.5)
+	arena.reset_dummy()
+	await wait_physics_frames(1)
+	assert_true(player.global_transform.origin.distance_to(start.origin) < 0.05)
+	_allow_headless_material_errors()
+
+
+func test_操作説明に今の武器が出る() -> void:
+	var player: Player = arena.get_node("Player")
+	var hud: Label = arena.get_node("Hud/Help")
+	assert_string_contains(hud.text, "剣")
+	player.equip(2)
+	assert_string_contains(hud.text, "武器: 素手")
+
+
+## 胸の高さを横切る、斬る一撃
+func _lethal_cut(dummy: Dummy) -> Hitbox:
+	var hitbox := Hitbox.new()
+	hitbox.cuts = true
+	hitbox.damage = 999
+	hitbox.edge_end = 1.0
+	hitbox.sever_bone = &"Head"
+	add_child_autofree(hitbox)
+	hitbox.global_transform = Transform3D(Basis(Vector3.UP, PI / 2), dummy.global_position + Vector3(0.5, 1.3, 0.2))
+	return hitbox

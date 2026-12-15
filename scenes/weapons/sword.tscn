@@ -1,0 +1,40 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="blade_mat"]
+albedo_color = Color(0.85, 0.87, 0.9, 1)
+metallic = 0.8
+roughness = 0.25
+
+[sub_resource type="BoxMesh" id="blade_mesh"]
+material = SubResource("blade_mat")
+size = Vector3(0.03, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="guard_mesh"]
+material = SubResource("blade_mat")
+size = Vector3(0.05, 0.25, 0.04)
+
+[sub_resource type="BoxShape3D" id="blade_shape"]
+size = Vector3(0.12, 0.2, 1)
+
+[node name="Sword" type="Node3D"]
+transform = Transform3D(-0.936215, 0.351385, 0.005501, 0.345547, 0.923288, -0.16774, -0.064021, -0.155139, -0.985816, -0.021414, 0.122083, -8.2e-05)
+
+[node name="Guard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
+mesh = SubResource("guard_mesh")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+mesh = SubResource("blade_mesh")
+
+[node name="Hitbox" type="Area3D" parent="."]
+script = ExtResource("1")
+cuts = true
+edge_start = 0.15
+edge_end = 1.1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+shape = SubResource("blade_shape")

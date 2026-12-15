@@ -82,7 +82,9 @@ func _on_died() -> void:
 		model.ragdoll.start(_away_from(_last_hitbox) * CUT_DRIFT)
 		var push := _last_hitbox.edge_velocity.normalized()
 		var edge := _last_hitbox.edge_points()
-		var cut := model.nearest_cut(edge[0], edge[1])
+		var cut := _last_hitbox.sever_bone
+		if cut == &"":
+			cut = model.nearest_cut(edge[0], edge[1])
 		if cut != &"":
 			model.sever(cut, push * SEVER_SPEED + Vector3.UP * SEVER_LIFT)
 		else:

@@ -123,3 +123,11 @@ func test_打撃では血しぶきが出ない() -> void:
 	dummy.hurtbox.receive_hit(_hitbox(false, 10))
 	await wait_physics_frames(1)
 	assert_eq(_count_bursts() - before, 0)
+
+
+func test_切断する部位が指定された刃で倒されるとその部位が切断される() -> void:
+	var hitbox := _hitbox(true, 999)
+	hitbox.sever_bone = &"calf_l"  # 刃は胸の高さだが、指定が優先される
+	dummy.hurtbox.receive_hit(hitbox)
+	await wait_physics_frames(1)
+	assert_eq(dummy.model.severed_bone(), &"calf_l")
