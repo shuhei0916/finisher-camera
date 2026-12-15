@@ -1,18 +1,24 @@
 class_name Dummy
 extends CharacterBody3D
-## 攻撃を受ける棒立ちの敵。原点は足元。倒れるとラグドールになって吹っ飛ぶ。
+## 攻撃を受ける棒立ちの敵。原点は足元。
+## 倒れるとラグドールになる。斬られたらその場に崩れ落ち、打撃なら吹っ飛ぶ。
 
 const IDLE_ANIMATION := &"Idle"
 const HIT_ANIMATION := &"Hit_Chest"
-## とどめの一撃で上向きに足す速度の割合（少し浮かせて吹っ飛んだ感じを出す）
+## 打撃のとどめで上向きに足す速度の割合（少し浮かせて吹っ飛んだ感じを出す）
 const KNOCKBACK_LIFT := 0.35
+## 斬られて倒れるときに体全体へ与える速さ (m/s)。崩れる向きを決める程度
+const CUT_DRIFT := 0.6
+## 斬られた部位に刃の向きで与える力積 (N·s)
+const CUT_IMPULSE := 2.5
 
 @onready var model: CharacterModel = $Model
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
 
-## 最後に受けた攻撃による吹っ飛びの速度
-var _knockback := Vector3.ZERO
+## 最後に受けた攻撃
+var _last_hitbox: Hitbox
+var _last_contact := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -31,18 +37,28 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-## カメラが追う注視点。倒れたあとは吹っ飛ぶ体（骨盤）を追う
+## カメラが追う注視点。倒れたあとは体（骨盤）を追う
 func focus_position() -> Vector3:
 	if model.ragdoll.has_started():
 		return model.ragdoll.physical_bone("pelvis").global_position + Vector3.UP * 0.2
 	return global_position + Vector3.UP * 1.1
 
 
+## 刃が体に当たった所（刃と体の中心線がいちばん近づく刃の上の点）
+func contact_point(hitbox: Hitbox) -> Vector3:
+	var edge := hitbox.edge_points()
+	var points := Geometry3D.get_closest_points_between_segments(
+		edge[0], edge[1], global_position + Vector3.UP * 0.2, global_position + Vector3.UP * 1.7
+	)
+	return points[0]
+
+
 func _on_hurt(hitbox: Hitbox) -> void:
-	var away := global_position - hitbox.source.global_position if hitbox.source else -global_basis.z
-	away.y = 0.0
-	var direction := away.normalized() if away.length() > 0.001 else Vector3.ZERO
-	_knockback = (direction + Vector3.UP * KNOCKBACK_LIFT) * hitbox.knockback
+	_last_hitbox = hitbox
+	_last_contact = contact_point(hitbox)
+	if hitbox.cuts:
+		var spray := hitbox.edge_velocity.normalized() + _away_from(hitbox) * 0.5
+		BloodBurst.spawn(get_parent(), _last_contact, spray)
 
 
 func _on_damaged(_amount: int) -> void:
@@ -57,7 +73,23 @@ func _on_died() -> void:
 	collision_mask = 0
 	hurtbox.set_deferred("monitorable", false)
 	model.animation_player.pause()
-	model.ragdoll.start(_knockback)
+	if _last_hitbox == null:
+		model.ragdoll.start(Vector3.ZERO)
+	elif _last_hitbox.cuts:
+		model.ragdoll.start(_away_from(_last_hitbox) * CUT_DRIFT)
+		var bone := model.ragdoll.nearest_bone(_last_contact)
+		var push := _last_hitbox.edge_velocity.normalized()
+		bone.apply_central_impulse(push * CUT_IMPULSE)
+	else:
+		var away := _away_from(_last_hitbox)
+		model.ragdoll.start((away + Vector3.UP * KNOCKBACK_LIFT) * _last_hitbox.knockback)
+
+
+## 攻撃者から離れる水平な向き
+func _away_from(hitbox: Hitbox) -> Vector3:
+	var away := global_position - hitbox.source.global_position if hitbox.source else global_basis.z
+	away.y = 0.0
+	return away.normalized() if away.length() > 0.001 else Vector3.ZERO
 
 
 func _on_animation_finished(animation_name: StringName) -> void:

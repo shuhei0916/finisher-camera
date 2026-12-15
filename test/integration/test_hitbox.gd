@@ -101,3 +101,23 @@ func test_倒せない一撃ではとどめを知らせない() -> void:
 	hitbox.active = true
 	await wait_physics_frames(3)
 	assert_signal_not_emitted(hitbox, "killing_blow")
+
+
+func test_刃の付け根と先端の位置() -> void:
+	hitbox.edge_start = 0.2
+	hitbox.edge_end = 1.0
+	hitbox.global_transform = Transform3D(Basis(), Vector3(1, 2, 3))
+	var points := hitbox.edge_points()
+	assert_almost_eq(points[0], Vector3(1, 2, 2.8), Vector3.ONE * 0.001)
+	assert_almost_eq(points[1], Vector3(1, 2, 2.0), Vector3.ONE * 0.001)
+
+
+func test_刃先の速度を測る() -> void:
+	hitbox.edge_end = 1.0
+	# 毎物理フレーム、ノードの処理より先に 0.1m ずつ動かす
+	var mover := func() -> void: hitbox.global_position += Vector3(0.1, 0, 0)
+	get_tree().physics_frame.connect(mover)
+	await wait_physics_frames(5)
+	get_tree().physics_frame.disconnect(mover)
+	var per_second := 0.1 * Engine.physics_ticks_per_second
+	assert_almost_eq(hitbox.edge_velocity.x, per_second, per_second * 0.05)

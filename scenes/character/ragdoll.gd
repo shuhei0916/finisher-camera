@@ -38,6 +38,18 @@ func physical_bone(bone_name: String) -> PhysicalBone3D:
 	return _bones.get(bone_name)
 
 
+## point にいちばん近い物理ボーン
+func nearest_bone(point: Vector3) -> PhysicalBone3D:
+	var best: PhysicalBone3D
+	var best_distance := INF
+	for bone: PhysicalBone3D in _bones.values():
+		var distance := bone.global_position.distance_to(point)
+		if distance < best_distance:
+			best = bone
+			best_distance = distance
+	return best
+
+
 func has_started() -> bool:
 	return _active
 

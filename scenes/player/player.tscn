@@ -73,6 +73,9 @@ mesh = SubResource("blade_mesh")
 [node name="Hitbox" type="Area3D" parent="Model/Mannequin/Armature/Skeleton3D/RightHand/Sword"]
 unique_name_in_owner = true
 script = ExtResource("2")
+cuts = true
+edge_start = 0.15
+edge_end = 1.1
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Mannequin/Armature/Skeleton3D/RightHand/Sword/Hitbox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)

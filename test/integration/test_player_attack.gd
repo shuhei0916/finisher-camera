@@ -123,3 +123,13 @@ func test_attackアクションの入力で攻撃する() -> void:
 	Input.flush_buffered_events()
 	await wait_process_frames(1)
 	assert_true(player.is_attacking())
+
+
+func test_とどめを刺したダミーはその場に崩れ落ちる() -> void:
+	dummy.health.take_damage(dummy.health.max_hp - 1)
+	var pelvis := dummy.model.ragdoll.physical_bone("pelvis")
+	var start := pelvis.global_position
+	player.attack()
+	await wait_for_signal(dummy.health.died, 3.0)
+	await wait_seconds(1.5)
+	assert_lt(((pelvis.global_position - start) * Vector3(1, 0, 1)).length(), 1.2, "遠くへ飛ばない")

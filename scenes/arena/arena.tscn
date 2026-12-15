@@ -44,6 +44,9 @@ shape = SubResource("floor_shape")
 [node name="Mesh" type="MeshInstance3D" parent="Floor"]
 mesh = SubResource("floor_mesh")
 
+[node name="ParticleCollision" type="GPUParticlesCollisionBox3D" parent="Floor"]
+size = Vector3(30, 1, 30)
+
 [node name="Player" parent="." instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 1.5)
 
