@@ -11,6 +11,9 @@ const KNOCKBACK_LIFT := 0.35
 const CUT_DRIFT := 0.6
 ## 斬られた部位に刃の向きで与える力積 (N·s)
 const CUT_IMPULSE := 2.5
+## 切り離した部位を飛ばす速さ (m/s)。刃の向きに、少し上向きを足す
+const SEVER_SPEED := 2.5
+const SEVER_LIFT := 1.5
 
 @onready var model: CharacterModel = $Model
 @onready var health: Health = $Health
@@ -77,9 +80,13 @@ func _on_died() -> void:
 		model.ragdoll.start(Vector3.ZERO)
 	elif _last_hitbox.cuts:
 		model.ragdoll.start(_away_from(_last_hitbox) * CUT_DRIFT)
-		var bone := model.ragdoll.nearest_bone(_last_contact)
 		var push := _last_hitbox.edge_velocity.normalized()
-		bone.apply_central_impulse(push * CUT_IMPULSE)
+		var edge := _last_hitbox.edge_points()
+		var cut := model.nearest_cut(edge[0], edge[1])
+		if cut != &"":
+			model.sever(cut, push * SEVER_SPEED + Vector3.UP * SEVER_LIFT)
+		else:
+			model.ragdoll.nearest_bone(_last_contact).apply_central_impulse(push * CUT_IMPULSE)
 	else:
 		var away := _away_from(_last_hitbox)
 		model.ragdoll.start((away + Vector3.UP * KNOCKBACK_LIFT) * _last_hitbox.knockback)

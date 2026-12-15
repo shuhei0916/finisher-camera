@@ -115,7 +115,9 @@ func test_刃の付け根と先端の位置() -> void:
 func test_刃先の速度を測る() -> void:
 	hitbox.edge_end = 1.0
 	# 毎物理フレーム、ノードの処理より先に 0.1m ずつ動かす
-	var mover := func() -> void: hitbox.global_position += Vector3(0.1, 0, 0)
+	var mover := func() -> void:
+		if is_instance_valid(hitbox):
+			hitbox.global_position += Vector3(0.1, 0, 0)
 	get_tree().physics_frame.connect(mover)
 	await wait_physics_frames(5)
 	get_tree().physics_frame.disconnect(mover)

@@ -82,6 +82,24 @@ func test_斬る武器で倒されるとその場に崩れ落ちる() -> void:
 	assert_lt(dummy.model.ragdoll.physical_bone("Head").global_position.y, 0.7, "崩れ落ちている")
 
 
+func test_斬る武器で倒されると刃に近い部位が切断される() -> void:
+	dummy.hurtbox.receive_hit(_hitbox(true, 999))
+	await wait_physics_frames(1)
+	assert_ne(dummy.model.severed_bone(), &"")
+
+
+func test_倒れない斬撃では切断しない() -> void:
+	dummy.hurtbox.receive_hit(_hitbox(true, 10))
+	await wait_physics_frames(1)
+	assert_eq(dummy.model.severed_bone(), &"")
+
+
+func test_打撃で倒されても切断しない() -> void:
+	dummy.hurtbox.receive_hit(_hitbox(false, 999))
+	await wait_physics_frames(1)
+	assert_eq(dummy.model.severed_bone(), &"")
+
+
 func test_打撃で倒されると攻撃者から離れる向きに吹っ飛ぶ() -> void:
 	var start := _pelvis().global_position
 	dummy.hurtbox.receive_hit(_hitbox(false, 999))

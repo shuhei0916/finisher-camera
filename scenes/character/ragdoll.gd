@@ -22,6 +22,9 @@ const BONES := [
 const LEAF_LENGTH := 0.22
 const LAYER := 1 << 1  # 物理レイヤー 2: ragdoll（自分同士は当たらず、地形とだけ当たる）
 
+## 親とつながない物理ボーン（切り離した部位の根元）。ツリーに入る前に設定する
+var free_bones: Array[StringName] = []
+
 var _bones := {}  # ボーン名 -> PhysicalBone3D
 var _active := false
 
@@ -30,8 +33,17 @@ func _ready() -> void:
 	var skeleton := get_skeleton()
 	for spec in BONES:
 		var bone := _create_bone(skeleton, spec[0], spec[1], spec[2])
+		if StringName(spec[0]) in free_bones:
+			bone.joint_type = PhysicalBone3D.JOINT_TYPE_NONE
 		add_child(bone)
 		_bones[spec[0]] = bone
+
+
+static func bone_names() -> Array[StringName]:
+	var names: Array[StringName] = []
+	for spec in BONES:
+		names.append(StringName(spec[0]))
+	return names
 
 
 func physical_bone(bone_name: String) -> PhysicalBone3D:
@@ -48,6 +60,17 @@ func nearest_bone(point: Vector3) -> PhysicalBone3D:
 			best = bone
 			best_distance = distance
 	return best
+
+
+## bone_names の物理ボーンだけをシミュレーションし、velocity で飛ばす（切り離した部位用）
+func start_bones(bone_names: Array[StringName], velocity: Vector3) -> void:
+	if _active:
+		return
+	_active = true
+	physical_bones_start_simulation(bone_names)
+	for bone_name in bone_names:
+		physical_bone(bone_name).linear_velocity = velocity
+	started.emit()
 
 
 func has_started() -> bool:
