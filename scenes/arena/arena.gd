@@ -3,7 +3,7 @@ extends Node3D
 ## デモ用アリーナ。武器の持ち替えとフィニッシャーを何度も試せるよう、ダミーを出し直せる。
 
 const DUMMY_SCENE := preload("res://scenes/dummy/dummy.tscn")
-const HELP := "Space: 攻撃　1〜4: 武器を持ち替える（%s）　R: ダミーを出し直す\n武器: %s"
+const HELP := "Space: 攻撃　1〜3: 武器を持ち替える（%s）　R: ダミーを出し直す\n武器: %s"
 
 @onready var player: Player = $Player
 @onready var director: FinisherDirector = $FinisherDirector

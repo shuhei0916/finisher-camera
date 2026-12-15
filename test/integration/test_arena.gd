@@ -85,7 +85,7 @@ func test_操作説明に今の武器が出る() -> void:
 	var player: Player = arena.get_node("Player")
 	var hud: Label = arena.get_node("Hud/Help")
 	assert_string_contains(hud.text, "剣")
-	player.equip(2)
+	player.equip(1)
 	assert_string_contains(hud.text, "武器: 素手")
 
 

@@ -29,9 +29,9 @@ func _horizontal_distance(a: Node3D, b: Node3D) -> float:
 	return ((a.global_position - b.global_position) * Vector3(1, 0, 1)).length()
 
 
-func test_剣_斧_素手_剣と盾を持ち替えられる() -> void:
+func test_剣_素手_剣と盾を持ち替えられる() -> void:
 	var names := player.weapons.map(func(w: Weapon): return w.display_name)
-	assert_eq(names, ["剣", "斧", "素手", "剣と盾"])
+	assert_eq(names, ["剣", "素手", "剣と盾"])
 
 
 func test_最初は剣を持っている() -> void:
@@ -40,7 +40,7 @@ func test_最初は剣を持っている() -> void:
 
 
 func test_持ち替えると構えと手の当たり判定が変わる() -> void:
-	assert_true(player.equip(2))
+	assert_true(player.equip(1))
 	await wait_physics_frames(2)
 	assert_eq(player.weapon.display_name, "素手")
 	assert_eq(player.model.current_animation(), player.weapon.idle_animation)
@@ -65,7 +65,7 @@ func test_攻撃中は持ち替えられない() -> void:
 
 func test_数字キーのアクションで持ち替える() -> void:
 	var ev := InputEventAction.new()
-	ev.action = "weapon_4"
+	ev.action = "weapon_3"
 	ev.pressed = true
 	Input.parse_input_event(ev)
 	Input.flush_buffered_events()
@@ -75,7 +75,7 @@ func test_数字キーのアクションで持ち替える() -> void:
 
 func test_技を出すと技の間合いまで踏み込んで相手を向く() -> void:
 	_make_dummy_tough()
-	player.equip(2)
+	player.equip(1)
 	var move: AttackMove = player.weapon.moves[0]
 	assert_gt(move.distance, 0.0)
 	player.attack()

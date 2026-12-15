@@ -18,7 +18,7 @@ const TARGET_RANGE := 3.0
 ## 技の間合いまで詰める時間 (秒)
 const APPROACH_TIME := 0.12
 ## 武器を持ち替える入力アクション（weapons の順）
-const WEAPON_ACTIONS: Array[StringName] = [&"weapon_1", &"weapon_2", &"weapon_3", &"weapon_4"]
+const WEAPON_ACTIONS: Array[StringName] = [&"weapon_1", &"weapon_2", &"weapon_3"]
 
 @export var weapons: Array[Weapon] = []
 ## 0 以上なら、フィニッシュ技をランダムに選ばず、この番号のものを出す（確認・テスト用）
