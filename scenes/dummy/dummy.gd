@@ -31,6 +31,13 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+## カメラが追う注視点。倒れたあとは吹っ飛ぶ体（骨盤）を追う
+func focus_position() -> Vector3:
+	if model.ragdoll.has_started():
+		return model.ragdoll.physical_bone("pelvis").global_position + Vector3.UP * 0.2
+	return global_position + Vector3.UP * 1.1
+
+
 func _on_hurt(hitbox: Hitbox) -> void:
 	var away := global_position - hitbox.source.global_position if hitbox.source else -global_basis.z
 	away.y = 0.0

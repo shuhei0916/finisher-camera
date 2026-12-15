@@ -1,7 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/dummy/dummy.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/finisher/finisher_director.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/finisher/slow_motion.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/finisher/finisher_camera.gd" id="5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -50,3 +53,12 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.3, 0)
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(0, -0.207912, 0.978148, 0, 0.978148, 0.207912, -1, 0, 0, 4.5, 1.9, 0.75)
 current = true
+
+[node name="FinisherDirector" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="SlowMotion" type="Node" parent="FinisherDirector"]
+script = ExtResource("4")
+
+[node name="FinisherCamera" type="Camera3D" parent="FinisherDirector"]
+script = ExtResource("5")

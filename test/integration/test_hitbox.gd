@@ -85,3 +85,19 @@ func test_攻撃者自身のHurtboxには当たらない() -> void:
 	await wait_physics_frames(3)
 	assert_eq(own_health.hp, own_health.max_hp)
 	assert_eq(health.hp, 70)
+
+
+func test_倒せる一撃ならダメージを与える前にとどめを知らせる() -> void:
+	health.take_damage(70)
+	var hp_when_notified := []
+	hitbox.killing_blow.connect(func(_h): hp_when_notified.append(health.hp))
+	hitbox.active = true
+	await wait_physics_frames(3)
+	assert_eq(hp_when_notified, [30], "通知の時点ではまだダメージ前")
+	assert_true(health.is_dead())
+
+
+func test_倒せない一撃ではとどめを知らせない() -> void:
+	hitbox.active = true
+	await wait_physics_frames(3)
+	assert_signal_not_emitted(hitbox, "killing_blow")
